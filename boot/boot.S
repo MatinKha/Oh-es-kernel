@@ -65,8 +65,33 @@ entry_address_tag_end:
 
 header_end:
 
+.code32
 multiboot_entry:
+/*entering long mode*/
+cli
 
+
+# disable paging
+movl %cr0, %eax
+and $~(1 << 31), %eax
+movl %eax, %cr0
+
+# enable PAE
+movl %cr4, %eax
+or $0x20, %eax
+movl %eax, %cr4
+
+# enable IA32e
+movl ia32_efer, %eax
+or $0x10000000, %eax
+movl %eax, ia32_efer
+
+
+#setup paging OMFG
+
+
+sti
+.code64
 lea	_stack,%rsp
 push	$0
 jmp kernel_main
